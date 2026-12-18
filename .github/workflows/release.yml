@@ -1,0 +1,53 @@
+name: Publish Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'chase-travel-map-fix.user.js'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-userscript
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate JavaScript
+        run: node --check chase-travel-map-fix.user.js
+
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="chase-travel-map-fix.user.js"
+          VERSION=$(awk '$2 == "@version" {print $3; exit}' "$FILE")
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a semantic version (x.y.z) in @version"
+            exit 1
+          fi
+
+          TAG="v$VERSION"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Bump @version to publish a new version."
+            exit 0
+          fi
+
+          gh release create "$TAG" "$FILE" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes
