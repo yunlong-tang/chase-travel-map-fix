@@ -10,15 +10,12 @@ A lightweight Tampermonkey userscript that prevents the Chase Travel hotel map f
 - Uses ResizeObserver, MutationObserver and requestAnimationFrame for layout updates; the startup retry stops once Google Maps is ready.
 - No external dependencies, account-data collection, or network requests.
 
-## Installation (private development repository)
+## Installation
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/).
-2. Open [chase-travel-map-fix.user.js](./chase-travel-map-fix.user.js) in this repository and copy the complete source.
-3. In Tampermonkey, create a new script, paste the source, and save.
-4. Refresh [Chase Travel](https://travelsecure.chase.com/) and open a hotel map.
-5. If Chrome requires it, enable **Allow User Scripts** in the extension settings.
-
-The repository is private, so unauthenticated GitHub Raw installation and auto-updates are not provided.
+2. [Install the latest released userscript](https://github.com/yunlong-tang/chase-travel-map-fix/releases/latest/download/chase-travel-map-fix.user.js) (available after the first successful release) and confirm installation in Tampermonkey. Alternatively, copy the [source file](./chase-travel-map-fix.user.js) into a new userscript manually.
+3. Refresh [Chase Travel](https://travelsecure.chase.com/) and open a hotel map.
+4. If Chrome requires it, enable **Allow User Scripts** in the extension settings.
 
 ## Usage
 
@@ -39,9 +36,11 @@ The initial Google Maps API retry is stopped once the method has been patched. R
 - The startup retry continues if the Google Maps API never becomes available on a matched page.
 - Chase may update its implementation at any time. The target-method fix was confirmed in a live Console test, but the complete observer-based version should be retested on the site before public release.
 
-## Distribution
+## Releases and distribution
 
-Development happens in this private GitHub repository. For public distribution, publish the contents of the userscript file on [Greasy Fork](https://greasyfork.org/en). Users may then discover it via [Userscript.Zone](https://www.userscript.zone/). Private GitHub URLs are not used for automatic updates; the distribution platform can provide its own public update URLs after publishing.
+Push a change to the userscript on `main` with a new `@version` (for example, `2.3.0`). The [release workflow](./.github/workflows/release.yml) validates JavaScript syntax, creates a matching GitHub tag and release, generates release notes, and attaches the userscript. It skips existing versions; bump the version number for every release. It can also be triggered manually from the Actions tab.
+
+[GitHub Releases](https://github.com/yunlong-tang/chase-travel-map-fix/releases) hosts released versions. To distribute through [Greasy Fork](https://greasyfork.org/en), publish the initial script and configure its synchronization settings. A public raw file URL is available for webhook-based synchronization; a versioned release asset can also be used as a manual download source. Greasy Fork synchronization must be configured separately and is not performed by the GitHub workflow.
 
 ## License
 
